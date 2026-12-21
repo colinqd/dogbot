@@ -1,3 +1,6 @@
 *.log
 bld_*.vbs
 ~$*
+_archive/
+__pycache__/
+*.bmp

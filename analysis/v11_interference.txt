@@ -1,1 +1,0 @@
-DESIGN pose leg interference: 0
