@@ -1,0 +1,35 @@
+count 34
+000026.9 | 25舵机臂-2 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000026.9 | 25舵机臂-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000008.5 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000005.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000001.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000001.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000001.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000001.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.3 | 髋关节双舵机座-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V C.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-2/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1
+000000.0 | 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1 <> 舵机 25Kg 4.8-6.8V-1/舵机 25Kg 4.8-6.8V.stp-1/DS3225MG Servo 25Kg 4.8-6.8V A.stp-1

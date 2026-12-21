@@ -1,0 +1,18 @@
+=== STEP 1: HOLE ALIGNMENT (concentric, design pose) ===
+  H center=(-14.29,-25.40)  parts=5  max_dev=0.0000 mm  ok=True
+  K center=(7.54,-81.29)  parts=4  max_dev=0.0031 mm  ok=True
+  A center=(48.40,-118.13)  parts=4  max_dev=0.0311 mm  ok=True
+  Q center=(-17.39,-75.59)  parts=3  max_dev=0.0024 mm  ok=True
+  C center=(-47.21,-12.82)  parts=2  max_dev=0.0000 mm  ok=True
+  S center=(7.99,-68.37)  parts=4  max_dev=0.0031 mm  ok=True
+  F center=(48.82,-105.23)  parts=4  max_dev=0.0046 mm  ok=True
+
+=== STEP 2: PLANE ALIGNMENT (Z stack, faces flush / gaps) ===
+  H  gaps=[0.0, 0.0, 0.0, 0.0]  flush=True
+  K  gaps=[0.0, 0.0]  flush=True
+  A  gaps=[0.0, 0.0]  flush=True
+  Q  gaps=[0.5]  flush=True
+  C  gaps=[0.5]  flush=True
+  S  gaps=[0.5, 0.5]  flush=True
+  F  gaps=[0.5, 0.5]  flush=True
+  plane alignment all ok: True
