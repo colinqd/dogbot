@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "design_version": "V14",
+  "baseline_branch": "main",
+  "source_foot_outline": "cad/spec_raw.json#/脚/outline",
+  "constraints": {
+    "max_transverse_structural_layers": 2,
+    "arrangement": "two mirrored side-plate planes joined by through-pins and cylindrical spacers",
+    "prohibit_extra_cheek_plates": true,
+    "retain_double_side_support": true,
+    "integrated_foot_body": true,
+    "prohibit_detachable_thick_sole": true
+  },
+  "foot": {
+    "part_name": "脚_V14",
+    "construction": "Boolean-union the original V13 foot contour with one rounded capsule extension; one continuous solid",
+    "capsule_extension": {
+      "centerline_y_mm": -170.5,
+      "left_end_center_x_mm": 30,
+      "right_end_center_x_mm": 56,
+      "end_radius_mm": 9,
+      "envelope_mm": {
+        "length": 44,
+        "height": 18
+      }
+    },
+    "mounting_holes": [
+      {
+        "id": "A",
+        "center_mm": [
+          45.9,
+          -116.2
+        ],
+        "radius_mm": 2.4
+      },
+      {
+        "id": "F",
+        "center_mm": [
+          47.59,
+          -103.41
+        ],
+        "radius_mm": 4.5
+      }
+    ]
+  },
+  "two_layer_foot_subassembly": {
+    "side_plate_thickness_mm": 3,
+    "clear_inner_gap_mm": 10,
+    "plate_z_starts_mm": [
+      0,
+      13
+    ],
+    "total_width_mm": 16,
+    "spacers": [
+      {
+        "id": "spacer_A",
+        "center_mm": [
+          45.9,
+          -116.2
+        ],
+        "outer_diameter_mm": 8,
+        "inner_diameter_mm": 4.8,
+        "length_mm": 10
+      },
+      {
+        "id": "spacer_F",
+        "center_mm": [
+          47.59,
+          -103.41
+        ],
+        "outer_diameter_mm": 12,
+        "inner_diameter_mm": 9,
+        "length_mm": 10
+      }
+    ]
+  },
+  "validation_status": {
+    "geometry_created": true,
+    "solidworks_rebuild": false,
+    "bearing_fit": false,
+    "load_analysis": false,
+    "full_leg_motion": false,
+    "full_assembly_interference": false
+  }
+}
