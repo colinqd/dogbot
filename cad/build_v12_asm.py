@@ -77,8 +77,8 @@ for pd, T, depth, nm in inst:
         mats[nm] = T
 arm_Ts = [T for pd, T, depth, nm in inst if nm == '25舵机臂' and depth > 0]
 
-ARM = r'D:\文件\设计\dog\重新设计\25舵机臂.SLDPRT'
-SERVO = r'D:\文件\设计\dog\舵机 25Kg 4.8-6.8V.SLDASM'
+ARM = os.path.join(CAD, '外部件', '25舵机臂.SLDPRT')
+SERVO = os.path.join(CAD, '外部件', '舵机 25Kg 4.8-6.8V.SLDASM')
 
 def H_Z(z):
     T = np.eye(4); T[0, 3] = H[0]; T[1, 3] = H[1]; T[2, 3] = z
