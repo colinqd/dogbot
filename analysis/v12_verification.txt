@@ -32,4 +32,4 @@ layer stack: cheek 4.1-7.1 | shin 7.1-23.6 | cam 11.6-23.6 | thigh/foot 23.6-30.
 
 === 3. DENSE POSE COLLISION SWEEP ===
 poses checked: 68, poses with leg interference: 1, max interference volume: 66.8 mm3
-  h=-40 psi=+60 : 66.8[凸轮-1<>小腿骨_V12-1] 66.8[凸轮-1<>小腿骨_V12-1]
+  h=-40 psi=+60 : 66.8[凸轮-1<>小腿骨_V13-1] 66.8[凸轮-1<>小腿骨_V13-1]
