@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DOGBOT 腿部方案对比：均衡方案 V25 vs V26（消死点）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#eef1f5; color:#1f2937; font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif; }
+  .wrap { max-width:1360px; margin:0 auto; padding:14px 16px; }
+  h1 { font-size:16px; margin:0 0 8px; }
+  .bar { display:flex; gap:14px; align-items:center; background:#fff; border-radius:12px; padding:10px 14px;
+         box-shadow:0 3px 14px rgba(0,0,0,.07); margin-bottom:10px; flex-wrap:wrap; }
+  .bar .ctl { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .bar input[type=range] { width:200px; accent-color:#0f766e; }
+  .bar b { color:#0f766e; font-variant-numeric:tabular-nums; min-width:44px; display:inline-block; }
+  button { padding:8px 14px; border:0; border-radius:9px; background:#0f766e; color:#fff; font-weight:600; cursor:pointer; }
+  button.ghost { background:#e5e7eb; color:#374151; }
+  .stage { background:linear-gradient(180deg,#f8fafc,#e4e9ef); border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+  canvas { display:block; width:100%; height:780px; border-radius:14px; }
+  .cards { display:flex; gap:14px; margin-top:10px; }
+  .card { flex:1; background:#fff; border-radius:12px; padding:10px 14px; box-shadow:0 3px 14px rgba(0,0,0,.07); font-size:13px; }
+  .card h2 { font-size:14px; margin:0 0 6px; }
+  .card .row { display:flex; justify-content:space-between; padding:2px 0; }
+  .card .row span:last-child { font-weight:600; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:7px; font-size:12px; font-weight:600; }
+  .ok { background:#dcfce7; color:#166534; }
+  .bad { background:#fee2e2; color:#991b1b; }
+  .warn { background:#fef3c7; color:#92400e; }
+  .note { font-size:12px; color:#6b7280; margin-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DOGBOT 腿部机构对比：均衡方案（V25 参数） vs V26（消除反向折弯方案）</h1>
+  <div class="bar">
+    <div class="ctl">髋关节 h <input id="rh" type="range" min="-40" max="40" step="1" value="0"><b id="vh">0°</b></div>
+    <div class="ctl">曲柄 ψ <input id="rp" type="range" min="-10" max="60" step="1" value="0"><b id="vp">0°</b></div>
+    <button id="play">▶ 同步扫描</button>
+    <button id="reset" class="ghost">复位</button>
+    <button id="trace" class="ghost">清除轨迹</button>
+  </div>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="cards">
+    <div class="card">
+      <h2>均衡方案（V25 参数） <span id="bA" class="badge ok">—</span></h2>
+      <div class="row"><span>膝角 β</span><span id="betaA">—</span></div>
+      <div class="row"><span>传动角 μ</span><span id="muA">—</span></div>
+      <div class="row"><span>足端 TOE</span><span id="toeA">—</span></div>
+      <div class="row"><span>Lcq / rc / rq</span><span>69.50 / 33.84 / 25.57</span></div>
+    </div>
+    <div class="card">
+      <h2>V26 方案（消死点） <span id="bB" class="badge ok">—</span></h2>
+      <div class="row"><span>膝角 β</span><span id="betaB">—</span></div>
+      <div class="row"><span>传动角 μ</span><span id="muB">—</span></div>
+      <div class="row"><span>足端 TOE</span><span id="toeB">—</span></div>
+      <div class="row"><span>Lcq / rc / rq</span><span>72.04 / 22.02 / 33.64</span></div>
+    </div>
+  </div>
+  <div class="note">
+    同步拖动 h、ψ：均衡方案在 h 前摆大且 ψ 小时会穿过死点（μ→0）出现<b>反向折弯（β&lt;0）</b>；V26 方案在整个工作区 β 始终 ≥ 12°、μ ≥ 52.8°，不会反向折弯。
+    轨迹曲线为足端 TOE 的轨迹（绿色=均衡方案，蓝色=V26）。
+  </div>
+</div>
+
+<script>
+const H=[-14.29,-25.40], O1=[-14.29,-5.00];
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const mul=(a,k)=>[a[0]*k,a[1]*k], dot=(a,b)=>a[0]*b[0]+a[1]*b[1], crs=(a,b)=>a[0]*b[1]-a[1]*b[0];
+const nrm=a=>Math.hypot(a[0],a[1]), u=d=>[Math.cos(d*D2R),Math.sin(d*D2R)];
+const wrap=d=>((d+180)%360+360)%360-180;
+function circleInt(c1,r1,c2,r2){
+  const dv=sub(c2,c1), d=nrm(dv);
+  if(d<1e-9||d>r1+r2+1e-9||d<Math.abs(r1-r2)-1e-9) return null;
+  const a=(r1*r1-r2*r2+d*d)/(2*d), h2=r1*r1-a*a;
+  if(h2<-1e-6) return null;
+  const h=Math.sqrt(Math.max(0,h2)), p=add(c1,mul(dv,a/d)), n=[-dv[1]/d,dv[0]/d];
+  return [add(p,mul(n,h)), sub(p,mul(n,h))];
+}
+function makeLeg(P){
+  const K0=add(H,mul(u(P.th0),P.Lt));
+  const Q0=add(K0,mul(u(P.th0+P.beta0+P.alpha_Q),P.rq));
+  const C0=add(O1,mul(u(P.psi_C),P.rc));
+  const Lcq=nrm(sub(C0,Q0));
+  const SIGN=Math.sign(crs(sub(C0,K0),sub(Q0,K0)));
+  return {
+    P, K0, Q0, C0, Lcq,
+    solve(h,psi){
+      const th=P.th0+h;
+      const K=add(H,mul(u(th),P.Lt));
+      const C=add(O1,mul(u(P.psi_C+psi),P.rc));
+      const sols=circleInt(K,P.rq,C,Lcq);
+      if(!sols) return null;
+      let Q=null;
+      for(const c of sols){ if(Math.abs(Math.sign(crs(sub(C,K),sub(c,K)))-SIGN)<0.5){ Q=c; break; } }
+      if(!Q) return null;
+      const shin=Math.atan2(Q[1]-K[1],Q[0]-K[0])*R2D-P.alpha_Q;
+      const beta=wrap(shin-th);
+      const v1=sub(C,Q), v2=sub(K,Q);
+      let mu=Math.acos(Math.max(-1,Math.min(1,dot(v1,v2)/(nrm(v1)*nrm(v2)))))*R2D;
+      mu=Math.min(mu,180-mu);
+      const A=add(K,mul(u(shin),P.Ls));
+      const S=add(K,mul(u(th+P.alpha_KS),P.rKS));
+      const F=add(A,mul(u(th+P.alpha_KS),P.rKS));
+      const TOE=add(A,mul(u(th+P.alpha_KS-180),P.Ltoe));
+      return {K,C,Q,A,S,F,TOE,th,shin,beta,mu};
+    }
+  };
+}
+const PA={Lt:60,Ls:55,Ltoe:68,th0:-68.661,beta0:26.588,alpha_KS:156.665,rKS:12.924,rq:25.573,alpha_Q:209.204,rc:33.84,psi_C:193.36};
+const PB={Lt:60,Ls:55,Ltoe:68,th0:-70.11,beta0:34.0,alpha_KS:156.665,rKS:12.924,rq:33.64,alpha_Q:208.33,rc:22.02,psi_C:182.09};
+const LA=makeLeg(PA), LB=makeLeg(PB);
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=1320, Hc=780, S=2.75;
+const panels=[
+  {x0:0, w:660, leg:LA, col:'#2f855a', col2:'#68d391', label:'均衡方案（V25 参数）'},
+  {x0:660, w:660, leg:LB, col:'#2b6cb0', col2:'#63b3ed', label:'V26 方案（消死点）'}
+];
+function resize(){
+  const dpr=window.devicePixelRatio||1; cv.width=W*dpr; cv.height=Hc*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+resize();
+function makeView(p){
+  const ox=p.x0+p.w/2-2*S, oy=Hc/2-92*S;
+  return {px:q=>[ox+q[0]*S, oy-q[1]*S], p};
+}
+const views=panels.map(makeView);
+
+function poly(v,pts,fill,stroke,lw=1.5){
+  ctx.beginPath();
+  pts.forEach((q,i)=>{ const s=v.px(q); i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]); });
+  ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); }
+}
+function roundBar(v,p1,p2,w1,w2,fill,stroke){
+  const d=sub(p2,p1), L=nrm(d), uu=mul(d,1/L), n=[-uu[1],uu[0]], pts=[], N=10;
+  for(let k=0;k<=N;k++){ const a=Math.PI*k/N; pts.push(add(p1,mul(add(mul(uu,Math.cos(a)),mul(n,Math.sin(a))),w1))); }
+  for(let k=0;k<=N;k++){ const a=Math.PI+Math.PI*k/N; pts.push(add(p2,mul(add(mul(uu,Math.cos(a)),mul(n,Math.sin(a))),w2))); }
+  poly(v,pts,fill,stroke);
+}
+function arcCenterline(C,Q,e,N=26){
+  const d=sub(Q,C), L=nrm(d), uu=mul(d,1/L), n1=[-uu[1],uu[0]], M=mul(add(C,Q),0.5);
+  const R=(L*L/4+e*e)/(2*e), O=add(M,mul(n1,R-e));
+  const aC=Math.atan2(C[1]-O[1],C[0]-O[0]), aQ=Math.atan2(Q[1]-O[1],Q[0]-O[0]);
+  let da=aQ-aC; while(da>Math.PI) da-=2*Math.PI; while(da<-Math.PI) da+=2*Math.PI;
+  const pts=[];
+  for(let i=0;i<=N;i++){ const a=aC+da*i/N; pts.push([O[0]+R*Math.cos(a),O[1]+R*Math.sin(a)]); }
+  return pts;
+}
+function joint(v,p,r=4.2){
+  const s=v.px(p);
+  ctx.beginPath(); ctx.arc(s[0],s[1],r*S*0.42,0,2*Math.PI);
+  ctx.fillStyle='#f3f4f6'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#374151'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(s[0],s[1],r*S*0.17,0,2*Math.PI); ctx.fillStyle='#374151'; ctx.fill();
+}
+function drawPanel(pv,st,beta0){
+  const v=pv;
+  // 地面
+  const gy=v.px([0,-190])[1];
+  ctx.setLineDash([8,7]); ctx.strokeStyle='#9aa3ad'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(pv.x0+24,gy); ctx.lineTo(pv.x0+pv.w-24,gy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#8b95a1'; ctx.font='12px "Microsoft YaHei", sans-serif';
+  ctx.fillText('地面', pv.x0+30, gy-6);
+  // 标题
+  ctx.fillStyle=pv.col; ctx.font='600 15px "Microsoft YaHei", sans-serif';
+  ctx.fillText(v.p.label, pv.x0+20, 28);
+  // 舵机
+  {
+    const a=v.px([-60,47]), b=v.px([16,3]);
+    ctx.beginPath(); ctx.roundRect(a[0],a[1],b[0]-a[0],b[1]-a[1],10);
+    const g=ctx.createLinearGradient(0,a[1],0,b[1]); g.addColorStop(0,'#f2a24a'); g.addColorStop(1,'#d9761f');
+    ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#9a5416'; ctx.stroke();
+    const h0=v.px([-34,10]), h1=v.px([10,-36]);
+    ctx.beginPath(); ctx.roundRect(h0[0],h0[1],h1[0]-h0[0],h1[1]-h0[1],9);
+    ctx.fillStyle='rgba(90,100,112,.25)'; ctx.fill(); ctx.strokeStyle='#5b6470'; ctx.lineWidth=1.3; ctx.stroke();
+  }
+  if(!st){ ctx.fillStyle='#b91c1c'; ctx.font='14px sans-serif'; ctx.fillText('无解', pv.x0+40, 80); return; }
+  // 轨迹
+  if(traces[pv.i].length>1){
+    ctx.beginPath();
+    traces[pv.i].forEach((q,i)=>{ const s=v.px(q); i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]); });
+    ctx.strokeStyle=pv.col; ctx.globalAlpha=.45; ctx.lineWidth=1.5; ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // 凸轮
+  roundBar(v,O1,st.C,8.5,5.5,'#8a929c','#5d6570');
+  { const s=v.px(O1); ctx.beginPath(); ctx.arc(s[0],s[1],11*S,0,2*Math.PI);
+    ctx.fillStyle='#7a828c'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#525a64'; ctx.stroke(); }
+  // 骨骼杆
+  roundBar(v,H,st.K,9,9,'#c9d0d8','#5d6570');
+  roundBar(v,st.K,st.A,9,9,'#c9d0d8','#5d6570');
+  roundBar(v,st.A,st.TOE,9,7.5,'#c9d0d8','#5d6570');
+  // 小腿肌
+  roundBar(v,st.S,st.F,4.5,4.5,'#a9c3dd','#4d6f92');
+  // 大腿肌（曲杆）
+  {
+    const d=sub(st.Q,st.C), L=nrm(d), uu=mul(d,1/L), n1=[-uu[1],uu[0]];
+    const midShin=mul(add(st.K,st.A),0.5);
+    const side=Math.sign(crs(uu,sub(midShin,st.C)))||1;
+    const pts=arcCenterline(st.C,st.Q,-side*3.5);
+    ctx.beginPath();
+    pts.forEach((q,i)=>{ const s=v.px(q); i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]); });
+    ctx.lineWidth=9*S; ctx.lineCap='round'; ctx.strokeStyle='#5b93c7'; ctx.stroke();
+    ctx.lineWidth=9*S-3; ctx.strokeStyle='#8fb6d8'; ctx.stroke();
+  }
+  // 关节
+  joint(v,st.C,4.5); joint(v,st.Q,4.5); joint(v,st.K,4.5); joint(v,st.A,4.5);
+  joint(v,st.S,3.6); joint(v,st.F,3.6); joint(v,H,5); joint(v,O1,5);
+  // 标注
+  ctx.font='600 12px "Microsoft YaHei", sans-serif'; ctx.fillStyle='#374151';
+  const lab=(q,t,dx=8,dy=4)=>{ const s=v.px(q); ctx.fillText(t,s[0]+dx,s[1]+dy); };
+  lab(H,'H',-22,4); lab(st.K,'K',8,4); lab(st.A,'A',8,6); lab(st.Q,'Q',-22,-6); lab(st.C,'C',-18,-8);
+  // 状态
+  const bad = st.beta < 12;
+  ctx.font='600 13px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = bad ? '#b91c1c' : '#166534';
+  ctx.fillText('β = '+st.beta.toFixed(1)+'°   μ = '+st.mu.toFixed(1)+'°', pv.x0+20, Hc-18);
+}
+
+const traces=[[],[]];
+let playing=false, t0=0, phase=0;
+
+const rh=document.getElementById('rh'), rp=document.getElementById('rp');
+const vh=document.getElementById('vh'), vp=document.getElementById('vp');
+const betaA=document.getElementById('betaA'), muA=document.getElementById('muA'), toeA=document.getElementById('toeA');
+const betaB=document.getElementById('betaB'), muB=document.getElementById('muB'), toeB=document.getElementById('toeB');
+const bA=document.getElementById('bA'), bB=document.getElementById('bB');
+
+function draw(h,psi){
+  ctx.clearRect(0,0,W,Hc);
+  // 分隔
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(660,10); ctx.lineTo(660,Hc-10); ctx.stroke();
+  const sa=LA.solve(h,psi), sb=LB.solve(h,psi);
+  panels.forEach((p,i)=>{ views[i].i=i; views[i].col=p.col; views[i].col2=p.col2; });
+  drawPanel(views[0],sa,PA.beta0);
+  drawPanel(views[1],sb,PB.beta0);
+  if(sa){
+    betaA.textContent=sa.beta.toFixed(1)+'°';
+    muA.textContent=sa.mu.toFixed(1)+'°';
+    toeA.textContent=sa.TOE[0].toFixed(1)+', '+sa.TOE[1].toFixed(1)+' mm';
+    if(sa.beta<0){ bA.className='badge bad'; bA.textContent='反向折弯 β<0'; }
+    else if(sa.beta<12||sa.mu<38){ bA.className='badge warn'; bA.textContent='接近极限'; }
+    else { bA.className='badge ok'; bA.textContent='正常'; }
+  }
+  if(sb){
+    betaB.textContent=sb.beta.toFixed(1)+'°';
+    muB.textContent=sb.mu.toFixed(1)+'°';
+    toeB.textContent=sb.TOE[0].toFixed(1)+', '+sb.TOE[1].toFixed(1)+' mm';
+    if(sb.beta<0){ bB.className='badge bad'; bB.textContent='反向折弯 β<0'; }
+    else if(sb.beta<12||sb.mu<38){ bB.className='badge warn'; bB.textContent='接近极限'; }
+    else { bB.className='badge ok'; bB.textContent='正常'; }
+  }
+  return [sa,sb];
+}
+
+function update(){
+  const h=+rh.value, psi=+rp.value;
+  vh.textContent=h+'°'; vp.textContent=psi+'°';
+  const [sa,sb]=draw(h,psi);
+  if(playing){
+    if(sa) { traces[0].push(sa.TOE.slice()); if(traces[0].length>800) traces[0].shift(); }
+    if(sb) { traces[1].push(sb.TOE.slice()); if(traces[1].length>800) traces[1].shift(); }
+  }
+}
+rh.oninput=rp.oninput=()=>{ update(); };
+document.getElementById('reset').onclick=()=>{ playing=false; document.getElementById('play').textContent='▶ 同步扫描'; rh.value=0; rp.value=0; traces[0]=[]; traces[1]=[]; update(); };
+document.getElementById('trace').onclick=()=>{ traces[0]=[]; traces[1]=[]; update(); };
+document.getElementById('play').onclick=e=>{
+  playing=!playing; e.target.textContent=playing?'⏸ 暂停':'▶ 同步扫描';
+  if(playing){ t0=performance.now(); requestAnimationFrame(loop); }
+};
+function loop(now){
+  if(!playing) return;
+  const t=(now-t0)/1000;
+  // 扫描：h 从 -40..+40 往返，psi 从 -10..+60 往返，周期 8s
+  const ph=(t/8)%1;
+  const h=40*Math.sin(2*Math.PI*ph);
+  const psi=-10+70*(0.5-0.5*Math.cos(2*Math.PI*ph*2));
+  rh.value=Math.round(h); rp.value=Math.round(psi);
+  update();
+  requestAnimationFrame(loop);
+}
+update();
+</script>
+</body>
+</html>
