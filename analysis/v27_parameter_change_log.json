@@ -1,0 +1,7 @@
+{
+  "revision": "V27",
+  "baseline": "V26",
+  "status": "template",
+  "rule": "Record every changed joint center, hole center/diameter, link length, servo axis spacing, and rigid-body transform. No parameter change is accepted without coupled kinematic and CAD validation.",
+  "changes": []
+}
