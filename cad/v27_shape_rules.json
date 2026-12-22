@@ -3,21 +3,29 @@
   "base_revision": "V26",
   "units": "mm",
   "policy": {
-    "all_existing_hole_centers_locked": true,
-    "all_existing_hole_diameters_locked": true,
-    "all_joint_axis_centers_locked": true,
-    "linkage_center_distances_locked": true,
-    "servo_mounting_centers_locked": true,
+    "preserve_v26_as_reference": true,
+    "prefer_zero_kinematic_change": true,
+    "allow_minimal_link_length_changes_when_necessary": true,
+    "allow_minimal_hole_center_changes_when_necessary": true,
+    "allow_hole_diameter_changes_when_necessary_with_fit_review": true,
+    "require_change_log_for_all_kinematic_geometry_changes": true,
+    "require_full_kinematic_and_interference_revalidation": true,
     "preserve_two_mirrored_load_bearing_planes": true,
     "no_single_sided_cantilever": true,
     "footpad_integral_to_foot_part": true
   },
   "kinematics": {
-    "H": [-14.29, -25.40],
-    "O1": [-14.29, -5.00],
-    "Lt": 60.0,
-    "Ls": 55.0,
-    "Ltoe": 68.0,
+    "H": [
+      -14.29,
+      -25.4
+    ],
+    "O1": [
+      -14.29,
+      -5
+    ],
+    "Lt": 60,
+    "Ls": 55,
+    "Ltoe": 68,
     "rc": 22.02,
     "rq": 33.64,
     "psi_C_deg": 182.09,
@@ -25,7 +33,7 @@
     "rKS": 12.924,
     "alpha_KS_deg": 156.665,
     "th0_deg": -70.11,
-    "beta0_deg": 34.0,
+    "beta0_deg": 34,
     "Lcq": 72.0394891102991
   },
   "shape_targets": {
@@ -33,14 +41,14 @@
       "profile": "hip_shoulder-waist-knee_boss",
       "preserve_holes_from": "cad/spec_raw.json:大腿骨",
       "cam_sweep_relief": true,
-      "minimum_screening_web_mm": 3.0,
+      "minimum_screening_web_mm": 3,
       "smooth_tangent_transitions": true
     },
     "小腿骨": {
       "profile": "knee_fork-tapered_shin-ankle_boss",
       "preserve_holes_from": "cad/spec_raw.json:小腿骨",
       "preserve_Q_rod_eye": true,
-      "minimum_screening_web_mm": 3.0,
+      "minimum_screening_web_mm": 3,
       "smooth_tangent_transitions": true
     },
     "脚": {
@@ -57,9 +65,49 @@
     }
   },
   "validation": {
-    "kinematic_grid": {"h_deg": [-40, 40, 2], "psi_deg": [-10, 60, 2]},
-    "solidworks_pose_grid": {"h_deg": [-40, 40, 10], "psi_deg": [-10, 60, 10]},
-    "must_recheck": [[-40, 50], [-40, 60], [0, 60], [40, 60]],
-    "non_design_interference_count_target": 0
+    "kinematic_grid": {
+      "h_deg": [
+        -40,
+        40,
+        2
+      ],
+      "psi_deg": [
+        -10,
+        60,
+        2
+      ]
+    },
+    "solidworks_pose_grid": {
+      "h_deg": [
+        -40,
+        40,
+        10
+      ],
+      "psi_deg": [
+        -10,
+        60,
+        10
+      ]
+    },
+    "must_recheck": [
+      [
+        -40,
+        50
+      ],
+      [
+        -40,
+        60
+      ],
+      [
+        0,
+        60
+      ],
+      [
+        40,
+        60
+      ]
+    ],
+    "non_design_interference_count_target": 0,
+    "parameter_change_policy": "Changes allowed only with documented rationale, before/after values, coupled-linkage update, kinematic workspace/transmission-angle checks, strength/assembly review, and full-pose interference scan."
   }
 }
