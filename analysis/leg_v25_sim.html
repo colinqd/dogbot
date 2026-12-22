@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DOGBOT 腿部机构动态模拟 V25</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #eef1f5; color: #1f2937;
+    font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  }
+  .wrap { display: flex; gap: 16px; padding: 16px; max-width: 1280px; margin: 0 auto; }
+  .stage {
+    flex: 1 1 760px; background: linear-gradient(180deg, #f7f9fb, #e3e8ee);
+    border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.08); position: relative;
+  }
+  canvas { display: block; width: 100%; height: 760px; border-radius: 14px; }
+  .panel {
+    flex: 0 0 300px; background: #fff; border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08); align-self: flex-start;
+  }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #6b7280; margin-bottom: 14px; }
+  .ctl { margin-bottom: 14px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ctl label b { font-variant-numeric: tabular-nums; color: #0f766e; }
+  input[type=range] { width: 100%; accent-color: #0f766e; }
+  .btns { display: flex; gap: 8px; margin-bottom: 14px; }
+  button {
+    flex: 1; padding: 9px 0; border: 0; border-radius: 9px; cursor: pointer;
+    background: #0f766e; color: #fff; font-size: 13px; font-weight: 600;
+  }
+  button.ghost { background: #e5e7eb; color: #374151; }
+  button:active { transform: translateY(1px); }
+  .readout { border-top: 1px solid #e5e7eb; padding-top: 10px; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .row span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pill {
+    margin-top: 12px; padding: 8px 10px; border-radius: 9px; font-size: 12px;
+    background: #dcfce7; color: #166534; line-height: 1.5;
+  }
+  .pill.warn { background: #fee2e2; color: #991b1b; }
+  .legend { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: #4b5563;
+    background: rgba(255,255,255,.82); padding: 8px 10px; border-radius: 9px; line-height: 1.7; }
+  .sw { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="legend">
+      <div><i class="sw" style="background:#8a94a0"></i>骨骼杆：大腿骨 / 小腿骨 / 脚</div>
+      <div><i class="sw" style="background:#5b93c7"></i>肌肉杆：大腿肌（曲杆 3.5mm）/ 小腿肌</div>
+      <div><i class="sw" style="background:#7a828c"></i>凸轮（曲柄）</div>
+      <div><i class="sw" style="background:#e8862e"></i>25kg 舵机 ×2</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h1>DOGBOT 腿部机构模拟（V25）</h1>
+    <div class="sub">Lt=60 · Ls=55 · Ltoe=68 · Lcq=69.5 · 踝平行四边形</div>
+
+    <div class="ctl">
+      <label>髋关节 h <b id="vh">0°</b></label>
+      <input id="rh" type="range" min="-40" max="40" step="1" value="0">
+    </div>
+    <div class="ctl">
+      <label>曲柄 ψ（膝舵机） <b id="vp">0°</b></label>
+      <input id="rp" type="range" min="-10" max="60" step="1" value="20">
+    </div>
+    <div class="btns">
+      <button id="play">▶ 步态演示</button>
+      <button id="reset" class="ghost">复位</button>
+    </div>
+    <div class="btns">
+      <button id="trace" class="ghost">显示/清除足端轨迹</button>
+    </div>
+
+    <div class="readout">
+      <div class="row"><span>膝角 β</span><span id="ob">—</span></div>
+      <div class="row"><span>传动角 μ</span><span id="om">—</span></div>
+      <div class="row"><span>足端 TOE (x, y)</span><span id="ot">—</span></div>
+      <div class="row"><span>髋舵机力矩 (10N)</span><span id="oth">—</span></div>
+      <div class="row"><span>膝舵机力矩 (10N)</span><span id="otp">—</span></div>
+    </div>
+    <div class="pill" id="pill">安全行程内（ψ −10°~+40°，h −40°~+40°）</div>
+  </div>
+</div>
+
+<script>
+// ---------- 运动学模型（与 leg_model_v9 / cfixed V25 参数一致） ----------
+const P = {Lt:60, Ls:55, Ltoe:68, th0:-68.661, beta0:26.588, alpha_KS:156.665,
+           rKS:12.924, rq:25.573, rc:33.84, alpha_Q:209.204, psi_C:193.36};
+const H = [-14.29, -25.40], O1 = [-14.29, -5.00];
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+
+const add = (a,b) => [a[0]+b[0], a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0], a[1]-b[1]];
+const mul = (a,k) => [a[0]*k, a[1]*k];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const crs = (a,b) => a[0]*b[1]-a[1]*b[0];
+const nrm = a => Math.hypot(a[0], a[1]);
+const u = d => [Math.cos(d*D2R), Math.sin(d*D2R)];
+const wrap = d => ((d+180)%360+360)%360-180;
+
+function circleInt(c1,r1,c2,r2){
+  const dv = sub(c2,c1), d = nrm(dv);
+  if (d < 1e-9 || d > r1+r2+1e-9 || d < Math.abs(r1-r2)-1e-9) return null;
+  const a = (r1*r1-r2*r2+d*d)/(2*d);
+  const h2 = r1*r1-a*a; if (h2 < -1e-6) return null;
+  const h = Math.sqrt(Math.max(0,h2));
+  const p = add(c1, mul(dv, a/d));
+  const n = [-dv[1]/d, dv[0]/d];
+  return [add(p, mul(n,h)), sub(p, mul(n,h))];
+}
+
+const K0 = add(H, mul(u(P.th0), P.Lt));
+const Q0 = add(K0, mul(u(P.th0+P.beta0+P.alpha_Q), P.rq));
+const C0 = add(O1, mul(u(P.psi_C), P.rc));
+const Lcq = nrm(sub(C0, Q0));
+const SIGN = Math.sign(crs(sub(C0,K0), sub(Q0,K0)));
+
+function solve(h, psi){
+  const th = P.th0 + h;
+  const K = add(H, mul(u(th), P.Lt));
+  const C = add(O1, mul(u(P.psi_C + psi), P.rc));
+  const sols = circleInt(K, P.rq, C, Lcq);
+  if (!sols) return null;
+  let Q = null;
+  for (const c of sols){
+    if (Math.abs(Math.sign(crs(sub(C,K), sub(c,K))) - SIGN) < 0.5){ Q = c; break; }
+  }
+  if (!Q) return null;
+  const shin = Math.atan2(Q[1]-K[1], Q[0]-K[0])*R2D - P.alpha_Q;
+  const beta = wrap(shin - th);
+  const v1 = sub(C,Q), v2 = sub(K,Q);
+  let mu = Math.acos(Math.max(-1, Math.min(1, dot(v1,v2)/(nrm(v1)*nrm(v2)))))*R2D;
+  mu = Math.min(mu, 180-mu);
+  const A = add(K, mul(u(shin), P.Ls));
+  const S = add(K, mul(u(th+P.alpha_KS), P.rKS));
+  const F = add(A, mul(u(th+P.alpha_KS), P.rKS));
+  const TOE = add(A, mul(u(th+P.alpha_KS-180), P.Ltoe));
+  return {K, C, Q, A, S, F, TOE, th, shin, beta, mu};
+}
+
+function torque(h, psi){
+  const eps = 0.05, r = eps*D2R;
+  const s0 = solve(h,psi), sh = solve(h+eps,psi), sp = solve(h,psi+eps);
+  if (!s0||!sh||!sp) return null;
+  const J = [[(sh.TOE[0]-s0.TOE[0])/r, (sp.TOE[0]-s0.TOE[0])/r],
+             [(sh.TOE[1]-s0.TOE[1])/r, (sp.TOE[1]-s0.TOE[1])/r]];
+  const Fy = -10;
+  return {th: Math.abs(-Fy*J[1][0]), tp: Math.abs(-Fy*J[1][1])};
+}
+
+// ---------- 绘制 ----------
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 900, Hc = 760;
+function resize(){
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W*dpr; cv.height = Hc*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+resize();
+
+const S = 3.15;                 // px per mm
+const OX = W/2 - 2*S, OY = Hc/2 - 90*S;
+const px = p => [OX + p[0]*S, OY - p[1]*S];
+
+function poly(pts, fill, stroke, lw=1.5){
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const s = px(p); i ? ctx.lineTo(s[0],s[1]) : ctx.moveTo(s[0],s[1]); });
+  ctx.closePath();
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+// 圆头收腰杆
+function roundBar(p1, p2, w1, w2, fill, stroke){
+  const d = sub(p2,p1), L = nrm(d), uu = mul(d, 1/L), n = [-uu[1], uu[0]];
+  const pts = [], N = 10;
+  for (let k=0;k<=N;k++){ const a = Math.PI*k/N; pts.push(add(p1, mul(add(mul(uu,Math.cos(a)), mul(n,Math.sin(a))), w1))); }
+  for (let k=0;k<=N;k++){ const a = Math.PI+Math.PI*k/N; pts.push(add(p2, mul(add(mul(uu,Math.cos(a)), mul(n,Math.sin(a))), w2))); }
+  poly(pts, fill, stroke);
+}
+
+// 弧形中心线采样（曲杆）
+function arcCenterline(C, Q, e, N=26){
+  const d = sub(Q,C), L = nrm(d), uu = mul(d,1/L), n1 = [-uu[1], uu[0]];
+  const M = mul(add(C,Q), 0.5);
+  const R = (L*L/4 + e*e)/(2*e);
+  const O = add(M, mul(n1, R-e));   // 圆心在 +n1 侧，弧向 -n1 凸
+  const aC = Math.atan2(C[1]-O[1], C[0]-O[0]), aQ = Math.atan2(Q[1]-O[1], Q[0]-O[0]);
+  let da = aQ - aC; while (da > Math.PI) da -= 2*Math.PI; while (da < -Math.PI) da += 2*Math.PI;
+  const pts = [];
+  for (let i=0;i<=N;i++){
+    const a = aC + da*i/N;
+    pts.push([O[0]+R*Math.cos(a), O[1]+R*Math.sin(a)]);
+  }
+  return pts;
+}
+
+function joint(p, r=4.2, col='#374151'){
+  const s = px(p);
+  ctx.beginPath(); ctx.arc(s[0], s[1], r*S*0.42, 0, 2*Math.PI);
+  ctx.fillStyle = '#f3f4f6'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+  ctx.beginPath(); ctx.arc(s[0], s[1], r*S*0.17, 0, 2*Math.PI);
+  ctx.fillStyle = col; ctx.fill();
+}
+
+function label(p, txt, dx=10, dy=-10){
+  const s = px(p);
+  ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#374151';
+  ctx.fillText(txt, s[0]+dx, s[1]+dy);
+}
+
+function drawServo(){
+  // 舵机块
+  const x0 = -60, x1 = 16, y0 = 3, y1 = 47;
+  const a = px([x0,y1]), b = px([x1,y0]);
+  ctx.beginPath();
+  ctx.roundRect(a[0], a[1], b[0]-a[0], b[1]-a[1], 10);
+  const g = ctx.createLinearGradient(0, a[1], 0, b[1]);
+  g.addColorStop(0, '#f2a24a'); g.addColorStop(1, '#d9761f');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#9a5416'; ctx.stroke();
+  ctx.fillStyle = '#7c3f0d'; ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+  ctx.fillText('25kg 舵机 ×2', a[0]+14, a[1]+24);
+  ctx.font = '11px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#8a4a12';
+  ctx.fillText('髋关节 + 膝曲柄', a[0]+14, a[1]+42);
+  // 髋座
+  const h0 = px([-34, 10]), h1 = px([10, -36]);
+  ctx.beginPath(); ctx.roundRect(h0[0], h0[1], h1[0]-h0[0], h1[1]-h0[1], 9);
+  ctx.fillStyle = 'rgba(90,100,112,.28)'; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#5b6470'; ctx.stroke();
+}
+
+let traceOn = true;
+let trace = [];
+
+function draw(h, psi){
+  ctx.clearRect(0,0,W,Hc);
+  // 地面
+  const gy = px([0,-190])[1];
+  ctx.setLineDash([8,7]); ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W-40, gy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#8b95a1'; ctx.font = '12px "Microsoft YaHei", sans-serif';
+  ctx.fillText('地面', 46, gy-6);
+
+  drawServo();
+
+  const st = solve(h, psi);
+  if (!st){ ctx.fillStyle='#b91c1c'; ctx.font='16px sans-serif'; ctx.fillText('此姿态无解（超出机构行程）', 60, 60); return; }
+
+  // 足端轨迹
+  if (traceOn && trace.length>1){
+    ctx.beginPath();
+    trace.forEach((p,i)=>{ const s = px(p); i? ctx.lineTo(s[0],s[1]) : ctx.moveTo(s[0],s[1]); });
+    ctx.strokeStyle = 'rgba(15,118,110,.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+
+  // 凸轮（曲柄）
+  roundBar(O1, st.C, 8.5, 5.5, '#8a929c', '#5d6570');
+  // 凸轮毂
+  { const s = px(O1); ctx.beginPath(); ctx.arc(s[0], s[1], 11*S, 0, 2*Math.PI);
+    ctx.fillStyle = '#7a828c'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#525a64'; ctx.stroke(); }
+
+  // 骨骼杆：大腿骨 H-K，小腿骨 K-A，脚 A-TOE
+  roundBar(H, st.K, 9, 9, '#c9d0d8', '#5d6570');
+  roundBar(st.K, st.A, 9, 9, '#c9d0d8', '#5d6570');
+  roundBar(st.A, st.TOE, 9, 7.5, '#c9d0d8', '#5d6570');
+  // 大腿骨/小腿骨减重窗
+  function slot(p1,p2,f0,f1,r){
+    const a = add(p1, mul(sub(p2,p1), f0)), b = add(p1, mul(sub(p2,p1), f1));
+    const pts = []; const d = sub(b,a), L = nrm(d), uu = mul(d,1/L), n = [-uu[1],uu[0]];
+    for (let k=0;k<=8;k++){ const ang = Math.PI*k/8; pts.push(add(a, mul(add(mul(uu,Math.cos(ang)),mul(n,Math.sin(ang))), r))); }
+    for (let k=0;k<=8;k++){ const ang = Math.PI+Math.PI*k/8; pts.push(add(b, mul(add(mul(uu,Math.cos(ang)),mul(n,Math.sin(ang))), r))); }
+    poly(pts, '#eef1f5', '#8a94a0', 1.2);
+  }
+  slot(H, st.K, 0.34, 0.62, 3.5);
+  slot(st.K, st.A, 0.32, 0.60, 3.5);
+
+  // 小腿肌 S-F（直杆）
+  roundBar(st.S, st.F, 4.5, 4.5, '#a9c3dd', '#4d6f92');
+
+  // 大腿肌 C-Q（曲杆：3.5mm 向外弓）
+  {
+    const d = sub(st.Q, st.C), L = nrm(d), uu = mul(d,1/L), n1 = [-uu[1], uu[0]];
+    const midShin = mul(add(st.K, st.A), 0.5);
+    const side = Math.sign(crs(uu, sub(midShin, st.C))) || 1; // 小腿在 +n1 侧则弧向 -n1
+    const e = -side * 3.5;
+    const pts = arcCenterline(st.C, st.Q, e);
+    ctx.beginPath();
+    pts.forEach((p,i)=>{ const s = px(p); i? ctx.lineTo(s[0],s[1]) : ctx.moveTo(s[0],s[1]); });
+    ctx.lineWidth = 9*S; ctx.lineCap = 'round'; ctx.strokeStyle = '#5b93c7'; ctx.stroke();
+    ctx.lineWidth = 9*S - 3; ctx.strokeStyle = '#8fb6d8'; ctx.stroke();
+  }
+
+  // 关节
+  joint(st.C, 4.5); joint(st.Q, 4.5); joint(st.K, 4.5); joint(st.A, 4.5);
+  joint(st.S, 3.6); joint(st.F, 3.6); joint(H, 5); joint(O1, 5);
+
+  // 标注
+  label(H, 'H', -22, 4); label(O1, 'O1', -8, -14);
+  label(st.K, 'K', 8, 4); label(st.A, 'A', 8, 6); label(st.Q, 'Q', -22, -6);
+  label(st.C, 'C', -18, -8); label(st.S, 'S', -4, -12); label(st.F, 'F', 6, -8);
+  label(st.TOE, 'TOE', 8, 12);
+
+  return st;
+}
+
+// ---------- UI ----------
+const rh = document.getElementById('rh'), rp = document.getElementById('rp');
+const vh = document.getElementById('vh'), vp = document.getElementById('vp');
+const ob = document.getElementById('ob'), om = document.getElementById('om'), ot = document.getElementById('ot');
+const oth = document.getElementById('oth'), otp = document.getElementById('otp');
+const pill = document.getElementById('pill');
+
+let playing = false, t0 = 0;
+
+function update(){
+  const h = +rh.value, psi = +rp.value;
+  vh.textContent = h + '°'; vp.textContent = psi + '°';
+  const st = draw(h, psi);
+  if (st){
+    ob.textContent = st.beta.toFixed(1) + '°';
+    om.textContent = st.mu.toFixed(1) + '°';
+    ot.textContent = st.TOE[0].toFixed(1) + ', ' + st.TOE[1].toFixed(1) + ' mm';
+    const tr = torque(h, psi);
+    if (tr){
+      oth.textContent = tr.th.toFixed(0) + ' N·mm (' + (tr.th/98.1).toFixed(1) + ' kg·cm)';
+      otp.textContent = tr.tp.toFixed(0) + ' N·mm (' + (tr.tp/98.1).toFixed(1) + ' kg·cm)';
+    }
+  }
+  const bad = (psi > 40) || (st && st.mu < 38);
+  pill.className = 'pill' + (bad ? ' warn' : '');
+  pill.textContent = bad
+    ? '提示：ψ>+40° 或 μ<38° 已接近/超出验证安全区（V25 验证：ψ>+40° 时 h≤−40° 凸轮↔大腿骨干涉）'
+    : '安全行程内（ψ −10°~+40°，h −40°~+40°），V25 验证无腿部干涉';
+}
+
+rh.oninput = rp.oninput = () => { update(); };
+document.getElementById('reset').onclick = () => {
+  playing = false; document.getElementById('play').textContent = '▶ 步态演示';
+  rh.value = 0; rp.value = 20; trace = []; update();
+};
+document.getElementById('trace').onclick = () => { trace = []; update(); };
+
+document.getElementById('play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '⏸ 暂停' : '▶ 步态演示';
+  if (playing){ t0 = performance.now(); requestAnimationFrame(loop); }
+};
+
+function loop(now){
+  if (!playing) return;
+  const t = (now - t0)/1000;
+  // 走步循环：髋摆动 ±28°，膝曲柄在 0~+55° 间配合摆动
+  const h = 28*Math.sin(t*2.0);
+  let psi = 20 + 20*Math.sin(t*2.0 + 1.1);
+  psi = Math.max(-10, Math.min(40, psi));
+  rh.value = Math.round(h); rp.value = Math.round(psi);
+  const st = solve(h, psi);
+  if (st){
+    trace.push(st.TOE.slice());
+    if (trace.length > 900) trace.shift();
+  }
+  update();
+  requestAnimationFrame(loop);
+}
+
+update();
+</script>
+</body>
+</html>
