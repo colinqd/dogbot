@@ -1,0 +1,65 @@
+{
+  "revision": "V27",
+  "base_revision": "V26",
+  "units": "mm",
+  "policy": {
+    "all_existing_hole_centers_locked": true,
+    "all_existing_hole_diameters_locked": true,
+    "all_joint_axis_centers_locked": true,
+    "linkage_center_distances_locked": true,
+    "servo_mounting_centers_locked": true,
+    "preserve_two_mirrored_load_bearing_planes": true,
+    "no_single_sided_cantilever": true,
+    "footpad_integral_to_foot_part": true
+  },
+  "kinematics": {
+    "H": [-14.29, -25.40],
+    "O1": [-14.29, -5.00],
+    "Lt": 60.0,
+    "Ls": 55.0,
+    "Ltoe": 68.0,
+    "rc": 22.02,
+    "rq": 33.64,
+    "psi_C_deg": 182.09,
+    "alpha_Q_deg": 208.33,
+    "rKS": 12.924,
+    "alpha_KS_deg": 156.665,
+    "th0_deg": -70.11,
+    "beta0_deg": 34.0,
+    "Lcq": 72.0394891102991
+  },
+  "shape_targets": {
+    "大腿骨": {
+      "profile": "hip_shoulder-waist-knee_boss",
+      "preserve_holes_from": "cad/spec_raw.json:大腿骨",
+      "cam_sweep_relief": true,
+      "minimum_screening_web_mm": 3.0,
+      "smooth_tangent_transitions": true
+    },
+    "小腿骨": {
+      "profile": "knee_fork-tapered_shin-ankle_boss",
+      "preserve_holes_from": "cad/spec_raw.json:小腿骨",
+      "preserve_Q_rod_eye": true,
+      "minimum_screening_web_mm": 3.0,
+      "smooth_tangent_transitions": true
+    },
+    "脚": {
+      "profile": "integral_ankle-neck-widened_rounded_paw",
+      "preserve_holes_from": "cad/spec_raw.json:脚",
+      "pad_is_same_solid_as_foot": true,
+      "no_external_shoe_block": true,
+      "toe_hole_inclusion_check_required": true
+    },
+    "髋关节双舵机座": {
+      "profile": "dual_servo_compact_rounded_frame",
+      "preserve_holes_from": "cad/spec_raw.json:髋关节双舵机座",
+      "two_mirrored_load_planes": true
+    }
+  },
+  "validation": {
+    "kinematic_grid": {"h_deg": [-40, 40, 2], "psi_deg": [-10, 60, 2]},
+    "solidworks_pose_grid": {"h_deg": [-40, 40, 10], "psi_deg": [-10, 60, 10]},
+    "must_recheck": [[-40, 50], [-40, 60], [0, 60], [40, 60]],
+    "non_design_interference_count_target": 0
+  }
+}
